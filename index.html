@@ -1,0 +1,290 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Demo link maker</title>
+<style>
+  :root { --bg:#f7f2ea; --card:#fffdf9; --ink:#2b2118; --muted:#7a6a5a; --line:#e6dccd; --accent:#8c2f39; --accent-ink:#fff; --ok:#2f6b3a; }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg:#17130f; --card:#211b16; --ink:#f1e8dc; --muted:#b4a594; --line:#3a3028; --accent:#d9737e; --accent-ink:#1a0f10; --ok:#8fd19a; }
+  }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--ink); font:16px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  main { max-width:960px; margin:0 auto; padding:28px 16px 64px; }
+  h1 { font:600 28px/1.2 Georgia, "Times New Roman", serif; margin:0 0 6px; }
+  .lede { color:var(--muted); margin:0 0 22px; }
+  form { display:grid; grid-template-columns:repeat(3, minmax(0,1fr)); gap:12px; background:var(--card); border:1px solid var(--line); border-radius:14px; padding:16px; }
+  label { display:flex; flex-direction:column; gap:4px; font-size:13px; font-weight:600; color:var(--muted); }
+  input { font:inherit; color:var(--ink); background:var(--bg); border:1px solid var(--line); border-radius:10px; padding:10px 12px; min-width:0; }
+  input:focus { outline:2px solid var(--accent); outline-offset:1px; }
+  .wide { grid-column:1 / -1; }
+  .hint { font-weight:400; font-size:12px; }
+  fieldset.mode { border:0; margin:0; padding:0; display:flex; flex-wrap:wrap; gap:8px 20px; align-items:center; }
+  fieldset.mode legend { float:left; margin-right:8px; font-size:13px; font-weight:600; color:var(--muted); }
+  .opt { flex-direction:row; align-items:center; gap:6px; font-size:14px; font-weight:500; color:var(--ink); cursor:pointer; }
+  .opt input { margin:0; accent-color:var(--accent); }
+  .site p.where { color:var(--ink); word-break:break-all; }
+  .where a { color:var(--accent); }
+  .grid { display:grid; grid-template-columns:repeat(auto-fill, minmax(280px, 1fr)); gap:14px; margin-top:20px; }
+  .site { background:var(--card); border:1px solid var(--line); border-radius:14px; padding:16px; display:flex; flex-direction:column; gap:8px; }
+  .site h2 { font:600 19px/1.25 Georgia, serif; margin:0; }
+  .site p { margin:0; font-size:14px; color:var(--muted); }
+  .link { font:12.5px/1.4 ui-monospace, Consolas, monospace; word-break:break-all; background:var(--bg); border:1px solid var(--line); border-radius:8px; padding:8px; color:var(--ink); }
+  .row { display:flex; gap:8px; flex-wrap:wrap; margin-top:auto; padding-top:4px; }
+  .btn { font:600 14px/1 system-ui, sans-serif; border-radius:999px; padding:10px 14px; border:1px solid var(--accent); background:transparent; color:var(--accent); cursor:pointer; text-decoration:none; display:inline-flex; align-items:center; }
+  .btn.solid { background:var(--accent); color:var(--accent-ink); }
+  .done { color:var(--ok); font-size:13px; align-self:center; min-height:1em; }
+  .done.warn { color:var(--accent); font-weight:600; }
+  input.need { outline:2px solid var(--accent); outline-offset:1px; }
+  .note { margin-top:26px; font-size:13px; color:var(--muted); }
+  .bulk { display:flex; flex-wrap:wrap; gap:10px; align-items:center; margin-top:16px; }
+  .bulk .btn { padding:12px 18px; font-size:15px; }
+  @media (max-width:640px) { form { grid-template-columns:1fr; } }
+</style>
+</head>
+<body>
+<main>
+  <h1>Demo link maker</h1>
+  <p class="lede">Type the couple's names and wedding date. Every site below opens with them, so you can send a personal demo in seconds.</p>
+  <form id="f" autocomplete="off">
+    <label>Groom's name <input name="groom" placeholder="e.g. Rahul" maxlength="40"></label>
+    <label>Bride's name <input name="bride" placeholder="e.g. Priya" maxlength="40"></label>
+    <label>Wedding date <input name="date" type="date"></label>
+    <fieldset class="wide mode"><legend>Links open</legend>
+      <label class="opt"><input type="radio" name="mode" value="live" checked> Live on icraftmedia.in — send these to clients</label>
+      <label class="opt"><input type="radio" name="mode" value="local"> On this computer — start serve.cmd first</label>
+    </fieldset>
+  </form>
+  <div class="bulk">
+    <button class="btn solid" id="copy-all" type="button">Copy all links</button>
+    <span class="done" id="copy-all-done"></span>
+  </div>
+  <div class="grid" id="sites"></div>
+  <p class="note">Any value can be left empty: that part of the site stays as the template. Live links go to each site's own address on icraftmedia.in (served by GitHub Pages, one repository per site). "On this computer" needs serve.cmd running — the sites cannot run from files opened by double-click. Pictures with names or dates painted into them, and the WhatsApp preview card, cannot change from a link — see README.md.</p>
+</main>
+<script id="demo-sites">
+/* The list of sites, kept inside this page so it is one self-contained file.
+   Written by tools\make-demos.ps1 between the two marker lines - do not edit by hand. */
+// SITES-START
+window.DEMO_SITES = [
+    {
+        "name":  "udaipur",
+        "label":  "Royal Udaipur",
+        "about":  "Lovable + TanStack. Palace doors, lake, chessboard events, attire, map, WhatsApp RSVP, music.",
+        "groom":  "Aarav",
+        "bride":  "Ishani",
+        "date":  "2027-02-09",
+        "order":  "groom first",
+        "live":  "https://udaipur-demo.icraftmedia.in/",
+        "repo":  "https://github.com/NirmitMunjani/udaipur-demo"
+    },
+    {
+        "name":  "suraj-libina",
+        "label":  "Suraj \u0026 Libina (Kerala church)",
+        "about":  "Lovable + TanStack. Envelope video, scratch card, countdown, families, story slider, schedule. RSVP form needs a server (does not send on a static host).",
+        "groom":  "Suraj",
+        "bride":  "Libina",
+        "date":  "2027-01-09",
+        "order":  "groom first",
+        "live":  "https://suraj-libina-demo.icraftmedia.in/",
+        "repo":  "https://github.com/NirmitMunjani/suraj-libina-demo"
+    },
+    {
+        "name":  "rameswaram",
+        "label":  "Rameswaram scroll film (Riwaaz)",
+        "about":  "Hand-written HTML. Scroll-driven film of a temple by the sea (82 MB), events dialog, calendar file. RSVP saves only on the guest\u0027s phone.",
+        "groom":  "Rohit",
+        "bride":  "Srushti",
+        "date":  "2026-12-11",
+        "order":  "groom first",
+        "live":  "https://rameswaram-demo.icraftmedia.in/",
+        "repo":  "https://github.com/NirmitMunjani/rameswaram-demo"
+    },
+    {
+        "name":  "rammandir",
+        "label":  "Ram Mandir (Framer theme)",
+        "about":  "Framer. Temple sunrise with bells, invitation card, event card, bride \u0026 groom, photo circle, countdown, map, WhatsApp RSVP form, music.",
+        "groom":  "Akash",
+        "bride":  "Drashti",
+        "date":  "2026-08-29",
+        "order":  "groom first",
+        "live":  "https://rammandir-demo.icraftmedia.in/",
+        "repo":  "https://github.com/NirmitMunjani/rammandir-demo"
+    },
+    {
+        "name":  "sample",
+        "label":  "Gulmohar (our own design)",
+        "about":  "Our original site. Envelope + wax seal, scratch-card date, countdown, formal card, 4 events with calendar, venue, WhatsApp RSVP, generated music.",
+        "groom":  "Vihaan",
+        "bride":  "Anaya",
+        "date":  "2027-02-13",
+        "order":  "bride first",
+        "live":  "https://sampole-demo.icraftmedia.in/",
+        "repo":  "https://github.com/NirmitMunjani/sampole-demo"
+    },
+    {
+        "name":  "try-new-video-enimation",
+        "label":  "Scroll film in the hills (try new)",
+        "about":  "Our film site: scroll plays a pre-wedding film, 4 events with calendar, countdown, venue, WhatsApp RSVP (38 MB).",
+        "groom":  "Rohan",
+        "bride":  "Kavya",
+        "date":  "2027-01-24",
+        "order":  "groom first",
+        "live":  "https://try-new-video-enimation-demo.icraftmedia.in/",
+        "repo":  "https://github.com/NirmitMunjani/try-new-video-enimation-demo"
+    },
+    {
+        "name":  "aaravwedssaisha",
+        "label":  "Aarav \u0026 Saisha (watercolour)",
+        "about":  "Hand-written page. Envelope + wax seal, garden hero, scratch card, countdown, families, photo story, 4 events, venue with map, WhatsApp RSVP, generated music.",
+        "groom":  "Aarav",
+        "bride":  "Saisha",
+        "date":  "2026-12-15",
+        "order":  "groom first",
+        "live":  "https://nirmitmunjani.github.io/aaravwedssaisha-demo/",
+        "repo":  "https://github.com/NirmitMunjani/aaravwedssaisha-demo"
+    },
+    {
+        "name":  "haripriti-raghuveer",
+        "label":  "Haripriti \u0026 Raghuveer (golden temple)",
+        "about":  "Vite + React. Palace doors, temple courtyard with countdown, families, two-day wedding journey, photo slider, 10 rituals, save the date with calendar, music. RSVP shows a thank-you but sends nothing (demo).",
+        "groom":  "Raghuveer",
+        "bride":  "Haripriti",
+        "date":  "2026-12-13",
+        "order":  "bride first",
+        "live":  "https://nirmitmunjani.github.io/haripriti-raghuveer-demo/",
+        "repo":  "https://github.com/NirmitMunjani/haripriti-raghuveer-demo"
+    },
+    {
+        "name":  "vidisha-vijay",
+        "label":  "Vidisha \u0026 Vijay (watercolour Varanasi)",
+        "about":  "Hand-written page. Watercolour door videos, invitation card with parents, heart scratch card, countdown, calendar, 5 events with painted pictures, RSVP and wishes forms (demo: nothing is sent), music (34 MB).",
+        "groom":  "Vijay",
+        "bride":  "Vidisha",
+        "date":  "2027-01-31",
+        "order":  "bride first",
+        "live":  "https://nirmitmunjani.github.io/vidisha-vijay-demo/",
+        "repo":  "https://github.com/NirmitMunjani/vidisha-vijay-demo"
+    },
+    {
+        "name":  "spandana-saisarath",
+        "label":  "Spandana \u0026 Sai Sarath (Lovable, Denver)",
+        "about":  "Lovable + TanStack. Intro video in the sky, families, fog photo to rub away, 5 flip cards for the events, venue, RSVP per event (demo: nothing is sent), The Day / Countdown, music.",
+        "groom":  "Sai Sarath",
+        "bride":  "Spandana",
+        "date":  "2026-07-06",
+        "order":  "bride first",
+        "live":  "https://nirmitmunjani.github.io/spandana-saisarath-demo/",
+        "repo":  "https://github.com/NirmitMunjani/spandana-saisarath-demo"
+    }
+];
+// SITES-END
+</script>
+<script>
+(function () {
+  var form = document.getElementById('f'), box = document.getElementById('sites');
+  var sites = window.DEMO_SITES || [];
+  function store(k, v) { try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); } catch (e) { return null; } }
+  // "On this computer": the folder this page is served from (serve.cmd); opened as a file, serve.cmd's address
+  var here = location.protocol === 'file:' ? 'http://localhost:8080/' : location.href.replace(/[?#].*$/, '').replace(/[^\/]*$/, '');
+  if (store('demo-mode') === 'local') form.querySelector('input[value=local]').checked = true;
+  // opened from a web address (e.g. GitHub Pages): the sites are not next to this page, so only the live links count
+  var online = location.protocol !== 'file:' && !/^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname);
+  if (online) {
+    form.querySelector('input[value=local]').closest('label').style.display = 'none';
+    form.querySelector('input[value=live]').checked = true;
+  }
+  function mode() { return form.querySelector('input[name=mode]:checked').value; }
+  function baseFor(s) { return mode() === 'live' && s.live ? s.live : here + s.name + '/'; }
+  // a site with no live address yet cannot be sent: in "live" mode its card says so and Copy all leaves it out
+  function ready(s) { return mode() !== 'live' || !!s.live; }
+  function linkFor(s) {
+    var q = [];
+    if (form.groom.value.trim()) q.push('groom=' + encodeURIComponent(form.groom.value.trim()));
+    if (form.bride.value.trim()) q.push('bride=' + encodeURIComponent(form.bride.value.trim()));
+    if (form.date.value) q.push('date=' + form.date.value);
+    return baseFor(s) + (q.length ? '?' + q.join('&') : '');
+  }
+  function nice(d) {
+    var p = d.split('-'), m = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+    return +p[2] + ' ' + m[+p[1] - 1] + ' ' + p[0];
+  }
+  function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
+  // links for a customer must carry their names: with both name boxes empty, nothing is copied
+  function needNames(done) {
+    if (form.groom.value.trim() || form.bride.value.trim()) return false;
+    done.classList.add('warn'); done.textContent = 'Type the couple’s names first';
+    form.groom.classList.add('need'); form.groom.focus();
+    setTimeout(function () { done.classList.remove('warn'); done.textContent = ''; form.groom.classList.remove('need'); }, 2500);
+    return true;
+  }
+  // copies text, then shows `message` in the `done` element for a moment
+  function copyText(t, done, message) {
+    done.classList.remove('warn');
+    var ok = function () { done.textContent = message; setTimeout(function () { done.textContent = ''; }, 2000); };
+    var fallback = function () { var a = el('textarea'); a.value = t; document.body.appendChild(a); a.select(); try { document.execCommand('copy'); ok(); } catch (e) {} a.remove(); };
+    if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(t).then(ok, fallback); else fallback();
+  }
+
+  var cards = sites.map(function (s) {
+    var card = el('article', 'site');
+    card.appendChild(el('h2', '', s.label));
+    card.appendChild(el('p', '', s.about));
+    var who = s.order === 'bride first' ? s.bride + ' & ' + s.groom : s.groom + ' & ' + s.bride;
+    card.appendChild(el('p', '', 'Template: ' + who + ' · ' + nice(s.date) + (s.order === 'bride first' ? ' (shows the bride first)' : '')));
+    if (s.live) {
+      var where = el('p', 'where');
+      var live = el('a', '', s.live.replace(/^https:\/\//, '')); live.href = s.live; live.target = '_blank'; live.rel = 'noopener';
+      where.appendChild(document.createTextNode('Live: ')); where.appendChild(live);
+      if (s.repo) {
+        var repo = el('a', '', 'GitHub repo'); repo.href = s.repo; repo.target = '_blank'; repo.rel = 'noopener';
+        where.appendChild(document.createTextNode(' · ')); where.appendChild(repo);
+      }
+      card.appendChild(where);
+    }
+    var link = el('div', 'link'); card.appendChild(link);
+    var row = el('div', 'row');
+    var open = el('a', 'btn solid', 'Open'); open.target = '_blank'; open.rel = 'noopener';
+    var copy = el('button', 'btn', 'Copy link'); copy.type = 'button';
+    var wa = el('a', 'btn', 'WhatsApp'); wa.target = '_blank'; wa.rel = 'noopener';
+    var done = el('span', 'done');
+    row.appendChild(open); row.appendChild(copy); row.appendChild(wa); row.appendChild(done);
+    card.appendChild(row);
+    copy.addEventListener('click', function () { if (ready(s) && !needNames(done)) copyText(link.textContent, done, 'Copied'); });
+    box.appendChild(card);
+    return function update() {
+      var off = !ready(s);
+      row.style.display = off ? 'none' : '';
+      if (off) { link.textContent = 'Not online yet — no live address for this site (choose "On this computer" to preview it).'; return; }
+      var u = linkFor(s);
+      link.textContent = u; open.href = u;
+      var names = [form.groom.value.trim(), form.bride.value.trim()].filter(Boolean);
+      var msg = (names.length === 2 ? 'Here is a demo of your wedding invitation, ' + names[0] + ' & ' + names[1] + ': ' : 'Here is a demo wedding invitation: ') + u;
+      wa.href = 'https://wa.me/?text=' + encodeURIComponent(msg);
+    };
+  });
+  function updateAll() { cards.forEach(function (u) { u(); }); }
+  // all links in one message: a heading, then each design's name (without the bracket note) and its link
+  function allLinks() {
+    var names = [form.groom.value.trim(), form.bride.value.trim()].filter(Boolean);
+    var head = names.length === 2 ? 'Wedding invitation demos for ' + names[0] + ' & ' + names[1] + ':' : 'Wedding invitation demos:';
+    return head + '\n\n' + sites.filter(ready).map(function (s, i) {
+      return (i + 1) + '. ' + s.label.replace(/\s*\([^)]*\)\s*$/, '') + '\n' + linkFor(s);
+    }).join('\n\n') + '\n';
+  }
+  document.getElementById('copy-all').addEventListener('click', function () {
+    var done = document.getElementById('copy-all-done');
+    if (!needNames(done)) copyText(allLinks(), done, 'Copied all ' + sites.filter(ready).length + ' links');
+  });
+  function changed(e) { if (e.target.name === 'mode') store('demo-mode', mode()); updateAll(); }
+  form.addEventListener('input', changed);
+  form.addEventListener('change', changed);
+  form.addEventListener('submit', function (e) { e.preventDefault(); });
+  if (!sites.length) box.appendChild(el('p', 'note', 'No sites yet: run tools\\make-demos.cmd first.'));
+  updateAll();
+})();
+</script>
+</body>
+</html>
